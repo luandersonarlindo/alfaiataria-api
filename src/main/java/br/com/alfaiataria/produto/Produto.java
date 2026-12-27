@@ -31,9 +31,6 @@ public class Produto {
     public Produto(String nome, BigDecimal preco) {
         this.nome = nome;
         this.preco = preco;
-        
-        Produto p = new Produto("Paletó Slim", new BigDecimal("499.90"));
-        p.getId(); // null, ainda não foi salvo
     }
 
 }
