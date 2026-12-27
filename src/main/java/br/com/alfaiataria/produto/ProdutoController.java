@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import jakarta.validation.Valid;
+
 @RestController
 public class ProdutoController {
 
@@ -25,7 +27,7 @@ public class ProdutoController {
 
     @PostMapping("/produtos")
     @ResponseStatus(HttpStatus.CREATED)
-    public Produto criar(@RequestBody CriarProdutoRequest dados) {
+    public Produto criar(@Valid @RequestBody CriarProdutoRequest dados) {
         Produto produto = new Produto(dados.nome(), dados.preco());
         return repository.save(produto);
     }
