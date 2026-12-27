@@ -1,0 +1,5 @@
+CREATE TABLE produto (
+    id    BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    nome  VARCHAR(255) NOT NULL,
+    preco DECIMAL(10, 2) NOT NULL CHECK (preco >= 0)
+);
