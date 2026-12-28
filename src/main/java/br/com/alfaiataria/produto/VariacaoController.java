@@ -1,6 +1,9 @@
 package br.com.alfaiataria.produto;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -43,5 +46,17 @@ public class VariacaoController {
                         HttpStatus.NOT_FOUND, "Variação não encontrada"));
         variacao.darEntrada(dados.quantidade());
         return VariacaoResponse.de(variacaoRepository.save(variacao));
+    }
+
+    @GetMapping("/produtos/{produtoId}/variacoes")
+    public List<VariacaoResponse> listar(@PathVariable Long produtoId) {
+        if (!produtoRepository.existsById(produtoId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Produto não encontrado");
+        }
+        return variacaoRepository.findByProdutoId(produtoId)
+                .stream()
+                .map(VariacaoResponse::de)
+                .toList();
     }
 }
