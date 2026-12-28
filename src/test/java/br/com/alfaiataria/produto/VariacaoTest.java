@@ -1,0 +1,43 @@
+package br.com.alfaiataria.produto;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.math.BigDecimal;
+
+import org.junit.jupiter.api.Test;
+
+class VariacaoTest {
+
+    private Variacao criarComEstoque(int estoque) {
+        Produto produto = new Produto("Paletó Slim", new BigDecimal("499.90"));
+        return new Variacao(produto, "PAL-SLIM-PRE-50", "Preto", "50", estoque);
+    }
+
+    @Test
+    void deveVenderAUltimaPeca() {
+        Variacao variacao = criarComEstoque(3); // preparar
+
+        variacao.darBaixa(3); // agir
+
+        assertEquals(0, variacao.getEstoque()); // conferir
+    }
+
+    @Test
+    void naoDeveVenderMaisDoQueTem() {
+        Variacao variacao = criarComEstoque(3);
+
+        assertThrows(IllegalStateException.class, () -> variacao.darBaixa(4));
+
+        assertEquals(3, variacao.getEstoque());
+    }
+
+    @Test
+    void deveAumentarOEstoqueNaEntrada() {
+        Variacao variacao = criarComEstoque(3);
+
+        variacao.darBaixa(2);
+
+        assertEquals(1, variacao.getEstoque());
+    }
+}

@@ -43,4 +43,21 @@ public class Variacao {
         this.tamanho = tamanho;
         this.estoque = estoque;
     }
+
+    public void darBaixa(int quantidade) {
+        if (quantidade <= 0) {
+            throw new IllegalArgumentException("A quantidade deve ser maior que zero");
+        }
+        if (quantidade > estoque) { // quando não há peças suficientes?
+            throw new IllegalStateException("Estoque insuficiente");
+        }
+        estoque -= quantidade; // diminua o estoque
+    }
+
+    public void darEntrada(int quantidade) {
+        if (quantidade <= 0) {
+            throw new IllegalArgumentException("A quantidade deve ser maior que zero");
+        }
+        estoque += quantidade; // aumente o estoque
+    }
 }

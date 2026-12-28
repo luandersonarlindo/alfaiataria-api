@@ -27,11 +27,21 @@ public class VariacaoController {
             @Valid @RequestBody CriarVariacaoRequest dados) {
         Produto produto = produtoRepository.findById(produtoId)
                 .orElseThrow(() -> new ResponseStatusException(
-        HttpStatus.NOT_FOUND, "Produto não encontrado"));
+                        HttpStatus.NOT_FOUND, "Produto não encontrado"));
 
         Variacao variacao = new Variacao(produto, dados.sku(), dados.cor(),
                 dados.tamanho(), dados.estoque());
 
+        return VariacaoResponse.de(variacaoRepository.save(variacao));
+    }
+
+    @PostMapping("/variacoes/{id}/entradas")
+    public VariacaoResponse darEntrada(@PathVariable Long id,
+            @Valid @RequestBody EntradaEstoqueRequest dados) {
+        Variacao variacao = variacaoRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Variação não encontrada"));
+        variacao.darEntrada(dados.quantidade());
         return VariacaoResponse.de(variacaoRepository.save(variacao));
     }
 }
