@@ -24,7 +24,7 @@ public class Variacao {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "produto_id") // a coluna da chave estrangeira
+    @JoinColumn(name = "produto_id")
     private Produto produto;
 
     private String sku;
