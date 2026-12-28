@@ -1,0 +1,6 @@
+CREATE TABLE cliente (
+    id         BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    nome       VARCHAR(255) NOT NULL,
+    telefone   VARCHAR(20) NOT NULL,
+    cpf   VARCHAR(11) UNIQUE
+);
