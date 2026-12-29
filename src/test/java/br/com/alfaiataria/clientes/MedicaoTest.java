@@ -20,7 +20,7 @@ class MedicaoTest {
     @Test
     void deveAceitarSoACintura() {
         Medicao medicao = new Medicao(joao, LocalDate.now(),
-                new BigDecimal("81.5"), null, null);
+                new BigDecimal("81.5"), null, null, null, null, null, null);
 
         assertEquals(new BigDecimal("81.5"), medicao.getCintura());
         assertNull(medicao.getComprimentoManga());
@@ -29,6 +29,7 @@ class MedicaoTest {
     @Test
     void deveRecusarMedicaoSemNenhumaMedida() {
         assertThrows(RegraDeNegocioException.class,
-                () -> new Medicao(joao, LocalDate.now(), null, null, null)); // a ação que deve dar erro
+                () -> new Medicao(joao, LocalDate.now(), null, null, null, null, null, null, null)); // a ação que deve
+                                                                                                     // dar erro
     }
 }

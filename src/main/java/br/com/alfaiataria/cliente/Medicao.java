@@ -2,6 +2,8 @@ package br.com.alfaiataria.cliente;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Objects;
+import java.util.stream.Stream;
 
 import br.com.alfaiataria.erro.RegraDeNegocioException;
 import jakarta.persistence.Entity;
@@ -33,20 +35,34 @@ public class Medicao {
 
     private BigDecimal cintura;
 
-    private BigDecimal comprimentoPerna;
+    private BigDecimal entrepernas;
 
     private BigDecimal comprimentoManga;
 
+    private BigDecimal torax;
+
+    private BigDecimal ombro;
+
+    private BigDecimal quadril;
+
+    private BigDecimal coxa;
+
     public Medicao(Cliente cliente, LocalDate data, BigDecimal cintura,
-            BigDecimal comprimentoPerna, BigDecimal comprimentoManga) {
-        if (cintura == null && comprimentoPerna == null && comprimentoManga == null) {
+            BigDecimal entrepernas, BigDecimal comprimentoManga, BigDecimal torax, BigDecimal ombro, BigDecimal quadril,
+            BigDecimal coxa) {
+        if (Stream.of(cintura, entrepernas, comprimentoManga, torax, ombro, quadril, coxa)
+                .allMatch(Objects::isNull)) {
             throw new RegraDeNegocioException("Informe pelo menos uma medida");
         }
 
         this.cliente = cliente;
         this.data = data;
         this.cintura = cintura;
-        this.comprimentoPerna = comprimentoPerna;
+        this.entrepernas = entrepernas;
         this.comprimentoManga = comprimentoManga;
+        this.torax = torax;
+        this.ombro = ombro;
+        this.quadril = quadril;
+        this.coxa = coxa;
     }
 }

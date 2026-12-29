@@ -39,7 +39,7 @@ Rodar: `./mvnw spring-boot:run` (o Docker precisa estar aberto). Teste: `GET /st
 | Produto | id, nome, preco |
 | Variacao | id, sku, cor, tamanho (String), estoque (Integer), versao (Long, `@Version`) |
 | Cliente | id, nome, telefone, cpf (opcional) |
-| Medicao | id, data, cintura, comprimentoPerna, comprimentoManga |
+| Medicao | id, data, cintura, entrepernas, comprimentoManga |
 | Venda | id, data; método `calcularTotal()`, o total não é guardado |
 | ItemVenda | id, quantidade, precoUnitario |
 | OrdemAjuste | id, status (StatusOrdem), prazo (LocalDate), observacao |
