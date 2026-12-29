@@ -14,4 +14,10 @@ public class TratadorDeErros {
         return ProblemDetail.forStatusAndDetail(
                 HttpStatus.CONFLICT, "Dados em conflito");
     }
+
+    @ExceptionHandler(RegraDeNegocioException.class)
+    public ProblemDetail regraDeNegocio(RegraDeNegocioException e) {
+        return ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST, e.getMessage());
+    }
 }

@@ -20,9 +20,9 @@ class MedicaoTest {
     @Test
     void deveAceitarSoACintura() {
         Medicao medicao = new Medicao(joao, LocalDate.now(),
-                new BigDecimal("81.5"), null, null, null, null, null, null);
+                new BigDecimal(81.5), null, null, null, null, null, null);
 
-        assertEquals(new BigDecimal("81.5"), medicao.getCintura());
+        assertEquals(new BigDecimal(81.5), medicao.getCintura());
         assertNull(medicao.getComprimentoManga());
     }
 
