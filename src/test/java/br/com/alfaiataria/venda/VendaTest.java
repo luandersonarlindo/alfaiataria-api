@@ -12,7 +12,7 @@ import br.com.alfaiataria.cliente.Cliente;
 import br.com.alfaiataria.produto.Produto;
 import br.com.alfaiataria.produto.Variacao;
 
-public class VendaTest {
+class VendaTest {
 
     private final Cliente joao = new Cliente("João", "81999999999", null);
 
@@ -44,6 +44,8 @@ public class VendaTest {
         assertThrows(IllegalArgumentException.class, () -> venda.adicionarItem(variacaoCalca, -2));
 
         assertEquals(9, variacaoCalca.getEstoque());
+
+        assertEquals(new BigDecimal("199.90"), venda.calcularTotal());
 
         // conferir: o estoque e o total continuam como antes?
     }

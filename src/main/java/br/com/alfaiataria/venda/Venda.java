@@ -25,7 +25,7 @@ import lombok.NoArgsConstructor;
 @Table(name = "venda")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-class Venda {
+public class Venda {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -54,7 +54,6 @@ class Venda {
     public BigDecimal calcularTotal() {
         BigDecimal total = BigDecimal.ZERO;
         for (ItemVenda item : itens) {
-            // total = total + (preço x quantidade)
             BigDecimal subtotal = item.getPrecoUnitario().multiply(BigDecimal.valueOf(item.getQuantidade()));
             total = total.add(subtotal);
         }

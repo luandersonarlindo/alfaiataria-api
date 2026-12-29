@@ -1,0 +1,81 @@
+# Alfaiataria API
+
+Sistema de gestão para loja de moda social: venda de peça pronta com ajuste.
+É um projeto de estudo do Luan (back-end, system design, POO, SOLID).
+
+Atualizado em 29/12/2026.
+
+## Stack
+
+- Java 21, Spring Boot 4.2.1, Maven
+- PostgreSQL, Flyway, JPA, Lombok
+- Pacote base: `br.com.alfaiataria`
+- Arquitetura: monólito em camadas
+
+## Como rodar
+
+Com o Docker aberto:
+
+```bash
+./mvnw spring-boot:run
+```
+
+Para conferir se a aplicação subiu: `GET /status`.
+
+Para rodar os testes da venda e do estoque:
+
+```bash
+./mvnw test -Dtest='VendaTest,VariacaoTest'
+```
+
+## Situação dos módulos
+
+| Módulo | Situação |
+|---|---|
+| Produto e estoque | Pronto |
+| Cliente e medições | Pronto |
+| **Venda** | **Em andamento** |
+| Ajustes, segurança, front-end | Não iniciados |
+
+## Onde paramos: módulo Venda
+
+Pronto:
+
+- Migration V6 (`venda` e `item_venda`), com os `CHECK` de quantidade e preço.
+- Entidades `Venda` e `ItemVenda`.
+- A baixa no estoque acontece em `Venda.adicionarItem`, e a quantidade é validada só em `Variacao.darBaixa`.
+- `VendaTest`: confere o total e o estoque de cada peça, e recusa quantidade negativa.
+
+Falta confirmar que a migration V6 rodou no banco (`version v6` no log).
+
+## Próximos passos
+
+1. Definir o que o `POST /vendas` recebe. O preço não vem de quem chama a API (RN05).
+2. Criar o `VendaRepository`.
+3. Criar o serviço de venda com transação: se uma peça falhar, nenhuma é baixada.
+4. Criar o `POST /vendas` e tratar o conflito do lock otimista (ADR-001).
+
+## Decisões do módulo Venda
+
+- Toda venda exige cliente cadastrado (`cliente_id NOT NULL`), mesmo de uma peça só (RN15, a validar com lojista).
+- O preço vem do banco e é copiado para o item (RN05).
+- O total não é guardado: `calcularTotal()` soma os itens.
+- A `Venda` cria e salva os seus itens (`cascade`).
+
+## Pendências
+
+- `darBaixa` lança `IllegalStateException` (estoque insuficiente) e `IllegalArgumentException` (quantidade inválida). O `TratadorDeErros` não trata nenhuma das duas, então virariam erro 500 na API. Trocar por uma exceção tratada quando o endpoint for criado, e ajustar o `VariacaoTest` e o `VendaTest`.
+- `RegraDeNegocioException` tem um método `@ExceptionHandler` sem efeito, que repete o do `TratadorDeErros`.
+- Ombro, quadril e coxa: nenhum serviço usa essas medidas (contraria o RNF03). Proposta: decidir no módulo de Ajustes.
+- O problema e as regras ainda não foram validados com lojista ou costureira.
+
+## Documentos
+
+Visão, Glossário e regras, Requisitos e Atributos estão em [docs/](docs/), e o ADR-001 em [docs/adr/](docs/adr/).
+
+## Como trabalhar neste projeto (para sessões com o Claude)
+
+- Em português. Ensinar, e não entregar pronto: esqueleto com lacunas, Luan escreve, Claude revisa.
+- Um conceito novo e uma pergunta por mensagem. Exemplo recorrente: a calça do João.
+- Questionar as decisões e apontar pontos cegos.
+- Não alterar arquivos nem fazer commit sem pedido.
