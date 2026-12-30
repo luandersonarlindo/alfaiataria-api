@@ -49,7 +49,7 @@ Pronto:
 
 ## Próximos passos
 
-1. Corrigir a migration V5 (com uma migration nova) e o erro 500 de cliente inexistente. Ver "Problemas conhecidos" no Classes.md.
+1. Corrigir o erro 500 de cliente inexistente e o da entrada de estoque com zero. Ver "Problemas conhecidos" no Classes.md.
 2. Validar as regras com um lojista e uma costureira.
 3. Criar o usuário e os papéis (entidade e tabela), dos quais o módulo de Ajustes depende (RN06, RN13).
 4. Iniciar o módulo de Ajustes.

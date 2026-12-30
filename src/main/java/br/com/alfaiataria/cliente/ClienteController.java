@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import jakarta.validation.Valid;
 
@@ -33,7 +34,7 @@ public class ClienteController {
     @GetMapping("/clientes/{id}")
     public ResponseEntity<ClienteResponse> listar(@PathVariable Long id) {
         Cliente cliente = clienteRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Cliente não encontrado"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Cliente não encontrado"));
         ClienteResponse response = new ClienteResponse(cliente.getId(), cliente.getNome(), cliente.getTelefone(),
                 cliente.getCpf());
         return ResponseEntity.ok(response);

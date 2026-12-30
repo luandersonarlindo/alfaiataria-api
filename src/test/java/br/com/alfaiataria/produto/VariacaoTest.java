@@ -37,9 +37,16 @@ class VariacaoTest {
     @Test
     void deveAumentarOEstoqueNaEntrada() {
         Variacao variacao = criarComEstoque(3);
-
         variacao.darBaixa(2);
-
         assertEquals(1, variacao.getEstoque());
+    }
+
+    @Test
+    void naoDeveAceitarEntradaNegativa() {
+        Variacao variacao = criarComEstoque(3);
+
+        assertThrows(IllegalArgumentException.class, () -> variacao.darEntrada(-2));
+
+        assertEquals(3, variacao.getEstoque());
     }
 }
