@@ -53,7 +53,8 @@ Itens marcados com [PROPOSTA] ainda não foram confirmados por mim.
 - ADR-001: lock otimista com `@Version` no estoque, com `CHECK (estoque >= 0)` no banco. No conflito, avisar com `409`, sem repetir a venda sozinho (decidido em 29/12/2026).
 - Transação na venda: se uma peça falhar, nenhuma é baixada.
 - Fora da versão 1: aluguel, sob medida, ajuste de roupa de fora, nota fiscal, e-commerce, entrega, margem de lucro.
-- Versão 2: relatório completo por costureira (RF13). A versão 1 traz só o percentual de atrasos (RF15).
+- Versão 1: API funcional, sem telas. Versão 3: front-end conectado à API (decidido em 29/12/2026).
+- Versão 2: cancelamento de venda (RF12), exclusão de dados (RF14) e relatório completo por costureira (RF13). A versão 1 traz só o percentual de atrasos (RF15).
 - Candidato à versão 2: marcar ternos que só são vendidos fechados.
 
 ## Onde paramos
@@ -67,4 +68,4 @@ O deploy na Vercel estava em andamento na última anotação; confirmar antes de
 - Variáveis na Vercel: `SPRING_DATASOURCE_URL` (formato `jdbc:postgresql://HOST/BANCO?sslmode=require`), `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`, `PORT=8080`.
 - Região das funções: `gru1`. Neon em São Paulo, conexão direta, sem pooling.
 
-Ordem dos módulos: produtos e estoque, clientes e medidas, vendas, ajustes, segurança, front-end.
+Ordem dos módulos: produtos e estoque, clientes e medidas, vendas, usuário (entidade e papéis), ajustes, login e permissões. Front-end na versão 3.

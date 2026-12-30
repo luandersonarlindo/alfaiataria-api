@@ -22,10 +22,10 @@ Com o Docker aberto:
 
 Para conferir se a aplicação subiu: `GET /status`.
 
-Para rodar os testes da venda e do estoque:
+Para rodar os testes da venda e do estoque, com o Docker aberto:
 
 ```bash
-./mvnw test -Dtest='VendaTest,VariacaoTest'
+./mvnw test -Dtest='VendaTest,VariacaoTest,VendaSimultaneaTest'
 ```
 
 ## Situação dos módulos
@@ -34,22 +34,25 @@ Para rodar os testes da venda e do estoque:
 |---|---|
 | Produto e estoque | Pronto |
 | Cliente e medições | Pronto |
-| **Venda** | **Em andamento** |
+| Venda | Registro pronto; cancelamento (RF12) não iniciado |
 | Ajustes, segurança, front-end | Não iniciados |
 
-## Onde paramos: módulo Venda
+## Onde paramos: registro de vendas concluído
 
 Pronto:
 
 - Migration V6 (`venda` e `item_venda`), com os `CHECK` de quantidade e preço.
 - `POST /vendas`, com `VendaController`, `VendaService` (transação) e `VendaRepository`.
 - Estoque insuficiente responde 409, com `EstoqueInsuficienteException`.
+- Conflito entre duas vendas simultâneas responde 409 (ADR-001).
+- `VendaSimultaneaTest` confirma que a última peça é vendida uma única vez (RNF02).
 
 ## Próximos passos
 
-1. Corrigir o `VariacaoTest`, que ainda espera `IllegalStateException`.
-2. Tratar o conflito do lock otimista (ADR-001).
-3. Testar duas vendas simultâneas da última peça (RNF02).
+1. Corrigir a migration V5 (com uma migration nova) e o erro 500 de cliente inexistente. Ver "Problemas conhecidos" no Classes.md.
+2. Validar as regras com um lojista e uma costureira.
+3. Criar o usuário e os papéis (entidade e tabela), dos quais o módulo de Ajustes depende (RN06, RN13).
+4. Iniciar o módulo de Ajustes.
 
 ## Decisões do módulo Venda
 

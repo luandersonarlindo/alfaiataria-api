@@ -1,6 +1,6 @@
 # Classes da Alfaiataria API
 
-Retrato do código em 29/12/2026, no commit `420507f`. Os caminhos partem de `br.com.alfaiataria`.
+Retrato do código em 29/12/2026, no commit `9d82891`. Os caminhos partem de `br.com.alfaiataria`.
 
 ## Visão geral
 
@@ -53,6 +53,7 @@ Estende `RegraDeNegocioException` e informa o SKU da peça em falta. É lançada
 | `DataIntegrityViolationException` (ex.: SKU ou CPF repetido) | 409, "Dados em conflito" |
 | `RegraDeNegocioException` | 400, com a mensagem da exceção |
 | `EstoqueInsuficienteException` | 409, com a mensagem da exceção |
+| `ObjectOptimisticLockingFailureException` | 409, conflito entre vendas simultâneas (ADR-001) |
 
 O Spring escolhe o tratador mais específico, por isso a falta de estoque responde 409, e não 400.
 
@@ -217,6 +218,7 @@ O preço não faz parte do pedido (RN05).
 | | `deveAumentarOEstoqueNaEntrada` | Apesar do nome, testa uma baixa |
 | `VendaTest` | `deveSomarOTotalEBaixarOEstoque` | Total de 899,70 e estoques 9 e 8 |
 | | `naoDeveVenderQuantidadeNegativa` | Recusa -2 sem mudar estoque nem total |
+| `VendaSimultaneaTest` | `deveVenderAUltimaPecaUmaUnicaVez` | Duas vendas simultâneas: uma concluída, uma recusada, estoque zero (precisa do banco) |
 
 `MedicaoTest` está no pacote `clientes` (plural), diferente do pacote da classe testada.
 
@@ -239,9 +241,7 @@ O Hibernate está com `ddl-auto=validate`: ele confere as tabelas, e quem as alt
 |---|---|---|
 | Migration V5 | Os `CHECK` de `ombro`, `quadril` e `coxa` testam `torax` | O banco aceita valores negativos nessas três colunas. A correção pede uma migration nova, sem editar a V5 |
 | `ClienteController`, busca por id | Lança `RuntimeException` | Cliente inexistente responde 500, e não 404 |
-| Conflito do lock otimista | A exceção não é tratada no `TratadorDeErros` | Duas vendas simultâneas da mesma peça: a segunda responde 500, e não 409 |
-| `VariacaoTest`, `naoDeveVenderMaisDoQueTem` | Ainda espera `IllegalStateException` | O teste falha. Deve esperar `EstoqueInsuficienteException` |
 | `EntradaEstoqueRequest` | Aceita zero, que o `darEntrada` recusa | Entrada de zero responde 500 |
 | `VariacaoTest` | Nenhum teste chama `darEntrada` | A entrada de estoque está sem teste |
 | `RegraDeNegocioException` | Método `regraDeNegocio` sem uso | Código morto |
-| Venda | Não há teste de integração | A transação e a concorrência (RNF02) não são verificadas |
+| `VendaSimultaneaTest` | Grava no banco de desenvolvimento | Cada execução deixa um cliente, um produto e uma venda de teste. Será resolvido com o Testcontainers |
