@@ -37,8 +37,8 @@ class VariacaoTest {
     @Test
     void deveAumentarOEstoqueNaEntrada() {
         Variacao variacao = criarComEstoque(3);
-        variacao.darBaixa(2);
-        assertEquals(1, variacao.getEstoque());
+        variacao.darEntrada(2);
+        assertEquals(5, variacao.getEstoque());
     }
 
     @Test
