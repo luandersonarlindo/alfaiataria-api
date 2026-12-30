@@ -1,5 +1,6 @@
 package br.com.alfaiataria.produto;
 
+import br.com.alfaiataria.erro.EstoqueInsuficienteException;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -49,7 +50,7 @@ public class Variacao {
             throw new IllegalArgumentException("A quantidade deve ser maior que zero");
         }
         if (quantidade > estoque) { // quando não há peças suficientes?
-            throw new IllegalStateException("Estoque insuficiente");
+            throw new EstoqueInsuficienteException(sku);
         }
         estoque -= quantidade; // diminua o estoque
     }

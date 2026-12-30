@@ -20,4 +20,10 @@ public class TratadorDeErros {
         return ProblemDetail.forStatusAndDetail(
                 HttpStatus.BAD_REQUEST, e.getMessage());
     }
+
+    @ExceptionHandler(EstoqueInsuficienteException.class)
+    public ProblemDetail estoqueInsuficiente(EstoqueInsuficienteException e) {
+        return ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT, e.getMessage());
+    }
 }
