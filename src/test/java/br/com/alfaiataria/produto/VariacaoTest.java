@@ -7,6 +7,8 @@ import java.math.BigDecimal;
 
 import org.junit.jupiter.api.Test;
 
+import br.com.alfaiataria.erro.EstoqueInsuficienteException;
+
 class VariacaoTest {
 
     private Variacao criarComEstoque(int estoque) {
@@ -27,7 +29,7 @@ class VariacaoTest {
     void naoDeveVenderMaisDoQueTem() {
         Variacao variacao = criarComEstoque(3);
 
-        assertThrows(IllegalStateException.class, () -> variacao.darBaixa(4));
+        assertThrows(EstoqueInsuficienteException.class, () -> variacao.darBaixa(4));
 
         assertEquals(3, variacao.getEstoque());
     }
