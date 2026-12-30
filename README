@@ -42,18 +42,14 @@ Para rodar os testes da venda e do estoque:
 Pronto:
 
 - Migration V6 (`venda` e `item_venda`), com os `CHECK` de quantidade e preço.
-- Entidades `Venda` e `ItemVenda`.
-- A baixa no estoque acontece em `Venda.adicionarItem`, e a quantidade é validada só em `Variacao.darBaixa`.
-- `VendaTest`: confere o total e o estoque de cada peça, e recusa quantidade negativa.
-
-Falta confirmar que a migration V6 rodou no banco (`version v6` no log).
+- `POST /vendas`, com `VendaController`, `VendaService` (transação) e `VendaRepository`.
+- Estoque insuficiente responde 409, com `EstoqueInsuficienteException`.
 
 ## Próximos passos
 
-1. Definir o que o `POST /vendas` recebe. O preço não vem de quem chama a API (RN05).
-2. Criar o `VendaRepository`.
-3. Criar o serviço de venda com transação: se uma peça falhar, nenhuma é baixada.
-4. Criar o `POST /vendas` e tratar o conflito do lock otimista (ADR-001).
+1. Corrigir o `VariacaoTest`, que ainda espera `IllegalStateException`.
+2. Tratar o conflito do lock otimista (ADR-001).
+3. Testar duas vendas simultâneas da última peça (RNF02).
 
 ## Decisões do módulo Venda
 
@@ -64,14 +60,14 @@ Falta confirmar que a migration V6 rodou no banco (`version v6` no log).
 
 ## Pendências
 
-- `darBaixa` lança `IllegalStateException` (estoque insuficiente) e `IllegalArgumentException` (quantidade inválida). O `TratadorDeErros` não trata nenhuma das duas, então virariam erro 500 na API. Trocar por uma exceção tratada quando o endpoint for criado, e ajustar o `VariacaoTest` e o `VendaTest`.
-- `RegraDeNegocioException` tem um método `@ExceptionHandler` sem efeito, que repete o do `TratadorDeErros`.
+- `RegraDeNegocioException` tem um método `regraDeNegocio` sem uso.
+- Os itens marcados com [PROPOSTA] nos documentos ainda precisam ser confirmados.
 - Ombro, quadril e coxa: nenhum serviço usa essas medidas (contraria o RNF03). Proposta: decidir no módulo de Ajustes.
 - O problema e as regras ainda não foram validados com lojista ou costureira.
 
 ## Documentos
 
-Visão, Glossário e regras, Requisitos e Atributos estão em [docs/](docs/), e o ADR-001 em [docs/adr/](docs/adr/).
+Visão, Glossário e regras, Requisitos, Arquitetura e convenções, Atributos e Classes estão em [docs/](docs/), e o ADR-001 em [docs/adr/](docs/adr/).
 
 ## Como trabalhar neste projeto (para sessões com o Claude)
 

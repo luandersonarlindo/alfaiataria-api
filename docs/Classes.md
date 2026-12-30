@@ -1,25 +1,26 @@
 # Classes da Alfaiataria API
 
-Retrato do código em 29/12/2026. Os caminhos partem de `br.com.alfaiataria`.
+Retrato do código em 29/12/2026, no commit `420507f`. Os caminhos partem de `br.com.alfaiataria`.
 
 ## Visão geral
 
 | Pacote | Classes | Assunto |
 |---|---|---|
 | (raiz) | `AlfaiatariaApiApplication`, `StatusController` | Início da aplicação e verificação |
-| `erro` | `RegraDeNegocioException`, `TratadorDeErros` | Erros da API |
+| `erro` | `RegraDeNegocioException`, `EstoqueInsuficienteException`, `TratadorDeErros` | Erros da API |
 | `produto` | `Produto`, `Variacao`, repositórios, controllers, DTOs | Catálogo e estoque |
 | `cliente` | `Cliente`, `Medicao`, repositórios, controllers, DTOs | Clientes e medidas |
-| `venda` | `Venda`, `ItemVenda` | Venda (ainda sem API) |
+| `venda` | `Venda`, `ItemVenda`, repositório, serviço, controller, DTOs | Registro de vendas |
 
 Camadas usadas até aqui:
 
 - **Controller:** recebe a requisição HTTP e devolve a resposta.
+- **Service:** coordena a operação e define a transação.
 - **Entidade:** guarda os dados e as regras; vira tabela no banco.
 - **Repository:** busca e salva entidades.
 - **DTO (`record`):** formato do que entra (`...Request`) e do que sai (`...Response`).
 
-Ainda não há camada de serviço: os controllers usam os repositórios diretamente.
+Só a venda tem camada de serviço, porque altera várias tabelas em uma operação. Nos demais pacotes, os controllers usam os repositórios diretamente. As convenções estão no Documento 4.
 
 ## Raiz
 
@@ -35,9 +36,13 @@ Ponto de entrada. O `main` chama `SpringApplication.run`, e `@SpringBootApplicat
 
 ### `RegraDeNegocioException`
 
-Exceção não verificada (`RuntimeException`) para quando uma regra do negócio é violada. Recebe a mensagem que o cliente da API vai ler. Hoje só a `Medicao` a usa.
+Exceção não verificada (`RuntimeException`) para quando uma regra do negócio é violada. Recebe a mensagem que o cliente da API vai ler. É usada pela `Medicao` e pelo `VendaService`.
 
-Tem um método `@ExceptionHandler` dentro dela que não tem efeito, porque a classe não é um controller nem um `@RestControllerAdvice`.
+Ainda contém o método `regraDeNegocio`, que não é usado e pode ser removido.
+
+### `EstoqueInsuficienteException`
+
+Estende `RegraDeNegocioException` e informa o SKU da peça em falta. É lançada por `Variacao.darBaixa` (RN01).
 
 ### `TratadorDeErros`
 
@@ -47,6 +52,9 @@ Tem um método `@ExceptionHandler` dentro dela que não tem efeito, porque a cla
 |---|---|
 | `DataIntegrityViolationException` (ex.: SKU ou CPF repetido) | 409, "Dados em conflito" |
 | `RegraDeNegocioException` | 400, com a mensagem da exceção |
+| `EstoqueInsuficienteException` | 409, com a mensagem da exceção |
+
+O Spring escolhe o tratador mais específico, por isso a falta de estoque responde 409, e não 400.
 
 ## Pacote `produto`
 
@@ -65,7 +73,7 @@ A peça que de fato tem estoque: um produto em uma cor e um tamanho.
 - Atributos: `id`, `produto`, `sku`, `cor`, `tamanho`, `estoque`, `versao`.
 - `produto` é `@ManyToOne` com carregamento `LAZY`.
 - `versao`, com `@Version`, faz o lock otimista (ADR-001): se duas gravações disputarem a mesma peça, a segunda falha.
-- `darBaixa(quantidade)`: recusa quantidade menor ou igual a zero (`IllegalArgumentException`) e maior que o estoque (`IllegalStateException`); senão, subtrai.
+- `darBaixa(quantidade)`: recusa quantidade menor ou igual a zero (`IllegalArgumentException`) e maior que o estoque (`EstoqueInsuficienteException`); senão, subtrai.
 - `darEntrada(quantidade)`: recusa quantidade menor ou igual a zero; senão, soma.
 
 ### `ProdutoRepository`
@@ -162,7 +170,7 @@ A compra de um cliente. Visível apenas dentro do pacote `venda`.
 - `adicionarItem(variacao, quantidade)`: dá baixa no estoque, copia o preço atual do produto (RN05) e cria o item. Se a baixa falhar, o item não é criado.
 - `calcularTotal()`: soma preço × quantidade de cada item. O total não é guardado.
 
-Uma falha em um item não desfaz as baixas anteriores na memória. Isso dependerá da transação no serviço de venda.
+Uma falha em um item não desfaz as baixas anteriores na memória. Quem garante que nada seja gravado é a transação do `VendaService`.
 
 ### `ItemVenda` (entidade)
 
@@ -170,6 +178,32 @@ Uma linha da venda.
 
 - Atributos: `id`, `variacao`, `venda`, `quantidade`, `precoUnitario`.
 - O construtor só guarda os valores e é visível apenas no pacote, para que o item seja criado pela `Venda`.
+
+### `VendaRepository`
+
+`JpaRepository` de `Venda`, sem métodos próprios. Os itens são salvos por `cascade`, por isso não há `ItemVendaRepository`.
+
+### `VendaService`
+
+`registrar(dados)`, com `@Transactional`: busca o cliente e as variações, chama `adicionarItem` para cada item e salva a venda. Se algo falhar, a transação é desfeita e nenhuma peça é baixada (RN01).
+
+Cliente ou variação inexistente lança `RegraDeNegocioException`. O estoque é gravado sem `save` explícito, porque o Hibernate detecta a alteração na `Variacao` durante a transação.
+
+### `VendaController`
+
+| Endpoint | O que faz |
+|---|---|
+| `POST /vendas` | Registra uma venda (201) |
+
+### DTOs
+
+| Record | Campos e validações |
+|---|---|
+| `CriarVendaRequest` | `clienteId` obrigatório; `itens` com pelo menos um item, cada um validado |
+| `ItemVendaRequest` | `variacaoId` obrigatório; `quantidade` obrigatória, maior que zero |
+| `VendaResponse` | `id`, `data`, `total`; o método `de` converte a entidade |
+
+O preço não faz parte do pedido (RN05).
 
 ## Testes
 
@@ -205,7 +239,9 @@ O Hibernate está com `ddl-auto=validate`: ele confere as tabelas, e quem as alt
 |---|---|---|
 | Migration V5 | Os `CHECK` de `ombro`, `quadril` e `coxa` testam `torax` | O banco aceita valores negativos nessas três colunas. A correção pede uma migration nova, sem editar a V5 |
 | `ClienteController`, busca por id | Lança `RuntimeException` | Cliente inexistente responde 500, e não 404 |
-| `Variacao` | `IllegalStateException` e `IllegalArgumentException` não são tratadas | Responderiam 500 |
+| Conflito do lock otimista | A exceção não é tratada no `TratadorDeErros` | Duas vendas simultâneas da mesma peça: a segunda responde 500, e não 409 |
+| `VariacaoTest`, `naoDeveVenderMaisDoQueTem` | Ainda espera `IllegalStateException` | O teste falha. Deve esperar `EstoqueInsuficienteException` |
 | `EntradaEstoqueRequest` | Aceita zero, que o `darEntrada` recusa | Entrada de zero responde 500 |
 | `VariacaoTest` | Nenhum teste chama `darEntrada` | A entrada de estoque está sem teste |
-| `RegraDeNegocioException` | Handler sem efeito | Código repetido |
+| `RegraDeNegocioException` | Método `regraDeNegocio` sem uso | Código morto |
+| Venda | Não há teste de integração | A transação e a concorrência (RNF02) não são verificadas |
