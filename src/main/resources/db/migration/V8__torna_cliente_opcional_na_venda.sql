@@ -1,0 +1,1 @@
+ALTER TABLE venda ALTER COLUMN cliente_id DROP NOT NULL;

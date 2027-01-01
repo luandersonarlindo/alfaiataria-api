@@ -6,6 +6,6 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 
-public record CriarVendaRequest(@NotNull Long clienteId, @NotEmpty List<@NotNull @Valid ItemVendaRequest> itens) {
+public record CriarVendaRequest(Long clienteId, @NotEmpty List<@NotNull @Valid ItemVendaRequest> itens) {
 
 }

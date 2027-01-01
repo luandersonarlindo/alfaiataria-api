@@ -11,7 +11,6 @@ import br.com.alfaiataria.erro.RegraDeNegocioException;
 import br.com.alfaiataria.produto.Variacao;
 import br.com.alfaiataria.produto.VariacaoRepository;
 
-
 @Service
 class VendaService {
 
@@ -30,8 +29,12 @@ class VendaService {
 
     @Transactional
     public Venda registrar(CriarVendaRequest dados) {
-        Cliente cliente = clienteRepository.findById(dados.clienteId())
-                .orElseThrow(() -> new RegraDeNegocioException("Cliente não encontrado"));
+        Cliente cliente = null;
+
+        if (dados.clienteId() != null) {
+            cliente = clienteRepository.findById(dados.clienteId())
+                    .orElseThrow(() -> new RegraDeNegocioException("Cliente não encontrado"));
+        }
 
         Venda venda = new Venda(cliente, LocalDate.now());
 
