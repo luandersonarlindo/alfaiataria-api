@@ -3,7 +3,7 @@
 Sistema de gestão para loja de moda social: venda de peça pronta com ajuste.
 É um projeto de estudo do Luan (back-end, system design, POO, SOLID).
 
-Atualizado em 29/12/2026.
+Atualizado em 01/01/2027.
 
 ## Stack
 
@@ -45,14 +45,17 @@ Pronto:
 - `POST /vendas`, com `VendaController`, `VendaService` (transação) e `VendaRepository`.
 - Estoque insuficiente responde 409, com `EstoqueInsuficienteException`.
 - Conflito entre duas vendas simultâneas responde 409 (ADR-001).
+- Dados inválidos respondem 400 e listam todos os campos recusados; os erros seguem o formato `ProblemDetail`.
 - `VendaSimultaneaTest` confirma que a última peça é vendida uma única vez (RNF02).
 
 ## Próximos passos
 
-1. Corrigir o erro 500 de cliente inexistente e o da entrada de estoque com zero. Ver "Problemas conhecidos" no Classes.md.
-2. Validar as regras com um lojista e uma costureira.
-3. Criar o usuário e os papéis (entidade e tabela), dos quais o módulo de Ajustes depende (RN06, RN13).
-4. Iniciar o módulo de Ajustes.
+1. Buscar cliente por nome ou telefone (RF17).
+2. Devolver os itens na resposta da venda e consultar as compras de um cliente (RF18).
+3. Consultar peças com preço e estoque por tamanho (RF16).
+4. Validar as regras com um lojista e uma costureira.
+5. Criar o usuário e os papéis (RN10), dos quais o módulo de Ajustes depende (RN06, RN13).
+6. Iniciar o módulo de Ajustes (RF03, RF11, RF10, RF04, RF15, RF19).
 
 ## Decisões do módulo Venda
 

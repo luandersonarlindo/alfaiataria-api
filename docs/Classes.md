@@ -1,6 +1,6 @@
 # Classes da Alfaiataria API
 
-Retrato do código em 29/12/2026, no commit `9d82891`. Os caminhos partem de `br.com.alfaiataria`.
+Retrato do código em 30/12/2026, no commit `7e716f6`. Os caminhos partem de `br.com.alfaiataria`.
 
 ## Visão geral
 
@@ -54,6 +54,9 @@ Estende `RegraDeNegocioException` e informa o SKU da peça em falta. É lançada
 | `RegraDeNegocioException` | 400, com a mensagem da exceção |
 | `EstoqueInsuficienteException` | 409, com a mensagem da exceção |
 | `ObjectOptimisticLockingFailureException` | 409, conflito entre vendas simultâneas (ADR-001) |
+| `MethodArgumentNotValidException` | 400, com cada campo recusado e o motivo |
+
+O `@Order` de maior precedência faz este tratador vir antes do tratador padrão do Spring, ligado por `spring.mvc.problemdetails.enabled=true`.
 
 O Spring escolhe o tratador mais específico, por isso a falta de estoque responde 409, e não 400.
 
@@ -111,7 +114,7 @@ Responde 404 quando o produto ou a variação não existe.
 |---|---|
 | `CriarProdutoRequest` | `nome` obrigatório; `preco` obrigatório, zero ou mais |
 | `CriarVariacaoRequest` | `sku`, `cor`, `tamanho` obrigatórios; `estoque` obrigatório, zero ou mais |
-| `EntradaEstoqueRequest` | `quantidade` obrigatória, zero ou mais |
+| `EntradaEstoqueRequest` | `quantidade` obrigatória, maior que zero |
 | `VariacaoResponse` | `id`, `sku`, `cor`, `tamanho`, `estoque`; o método `de` converte a entidade |
 
 ## Pacote `cliente`
@@ -140,7 +143,7 @@ Tem `findByClienteIdOrderByDataDescIdDesc`: as medições do cliente, da mais re
 | Endpoint | O que faz |
 |---|---|
 | `POST /clientes` | Cadastra um cliente (201) |
-| `GET /clientes/{id}` | Busca um cliente |
+| `GET /clientes/{id}` | Busca um cliente (404 se não existir) |
 
 ### `MedicaoController`
 
@@ -215,7 +218,8 @@ O preço não faz parte do pedido (RN05).
 | | `deveRecusarMedicaoSemNenhumaMedida` | Medição vazia é recusada |
 | `VariacaoTest` | `deveVenderAUltimaPeca` | A baixa pode zerar o estoque |
 | | `naoDeveVenderMaisDoQueTem` | Recusa e mantém o estoque |
-| | `deveAumentarOEstoqueNaEntrada` | Apesar do nome, testa uma baixa |
+| | `deveAumentarOEstoqueNaEntrada` | A entrada soma ao estoque |
+| | `naoDeveAceitarEntradaNegativa` | Recusa -2 e mantém o estoque |
 | `VendaTest` | `deveSomarOTotalEBaixarOEstoque` | Total de 899,70 e estoques 9 e 8 |
 | | `naoDeveVenderQuantidadeNegativa` | Recusa -2 sem mudar estoque nem total |
 | `VendaSimultaneaTest` | `deveVenderAUltimaPecaUmaUnicaVez` | Duas vendas simultâneas: uma concluída, uma recusada, estoque zero (precisa do banco) |
@@ -234,14 +238,11 @@ O Hibernate está com `ddl-auto=validate`: ele confere as tabelas, e quem as alt
 | V4 | Cria `medicao` |
 | V5 | Renomeia para `entrepernas` e acrescenta tórax, ombro, quadril e coxa |
 | V6 | Cria `venda` e `item_venda` |
+| V7 | Corrige os `CHECK` de `ombro`, `quadril` e `coxa`, que na V5 testavam `torax` |
 
 ## Problemas conhecidos
 
 | Onde | Problema | Efeito |
 |---|---|---|
-| Migration V5 | Os `CHECK` de `ombro`, `quadril` e `coxa` testam `torax` | O banco aceita valores negativos nessas três colunas. A correção pede uma migration nova, sem editar a V5 |
-| `ClienteController`, busca por id | Lança `RuntimeException` | Cliente inexistente responde 500, e não 404 |
-| `EntradaEstoqueRequest` | Aceita zero, que o `darEntrada` recusa | Entrada de zero responde 500 |
-| `VariacaoTest` | Nenhum teste chama `darEntrada` | A entrada de estoque está sem teste |
 | `RegraDeNegocioException` | Método `regraDeNegocio` sem uso | Código morto |
 | `VendaSimultaneaTest` | Grava no banco de desenvolvimento | Cada execução deixa um cliente, um produto e uma venda de teste. Será resolvido com o Testcontainers |

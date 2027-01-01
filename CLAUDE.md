@@ -39,7 +39,7 @@ Cada informação tem um único documento de origem, em `docs/`. Consulte-o em v
 | Assunto | Documento |
 |---|---|
 | Problema, objetivo e escopo | Documento 1: Visão |
-| Regras de negócio (RN01 a RN16) | Documento 2: Glossário e regras |
+| Regras de negócio (RN01 a RN17) | Documento 2: Glossário e regras |
 | Requisitos e critérios de aceite | Documento 3: Requisitos |
 | Camadas, convenções e contrato da API | Documento 4: Arquitetura e convenções |
 | Atributos e ligações | Atributos e diagrama de classes |
@@ -55,6 +55,7 @@ Itens marcados com [PROPOSTA] ainda não foram confirmados por mim.
 - Fora da versão 1: aluguel, sob medida, ajuste de roupa de fora, nota fiscal, e-commerce, entrega, margem de lucro.
 - Versão 1: API funcional, sem telas. Versão 3: front-end conectado à API (decidido em 29/12/2026).
 - Versão 2: cancelamento de venda (RF12), exclusão de dados (RF14) e relatório completo por costureira (RF13). A versão 1 traz só o percentual de atrasos (RF15).
+- Em 01/01/2027, as telas desenhadas acrescentaram RF16 a RF19 à versão 1 e RF20 à versão 2. As regras novas seguem como [PROPOSTA] até a entrevista.
 - Candidato à versão 2: marcar ternos que só são vendidos fechados.
 
 ## Onde paramos
