@@ -6,11 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.math.BigDecimal;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 
 import br.com.alfaiataria.erro.EstoqueInsuficienteException;
 
-@SpringBootTest(properties = "spring.docker.compose.skip.in-tests=false")
 class VariacaoTest {
 
     private Variacao criarComEstoque(int estoque) {

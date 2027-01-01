@@ -8,13 +8,11 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 
 import br.com.alfaiataria.cliente.Cliente;
 import br.com.alfaiataria.cliente.Medicao;
 import br.com.alfaiataria.erro.RegraDeNegocioException;
 
-@SpringBootTest(properties = "spring.docker.compose.skip.in-tests=false")
 class MedicaoTest {
 
     private final Cliente joao = new Cliente("João", "81999999999", null);
