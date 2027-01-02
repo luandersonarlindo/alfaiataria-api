@@ -14,8 +14,10 @@ import java.util.concurrent.Future;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 
+import br.com.alfaiataria.TestcontainersConfig;
 import br.com.alfaiataria.cliente.Cliente;
 import br.com.alfaiataria.cliente.ClienteRepository;
 import br.com.alfaiataria.erro.EstoqueInsuficienteException;
@@ -24,7 +26,8 @@ import br.com.alfaiataria.produto.ProdutoRepository;
 import br.com.alfaiataria.produto.Variacao;
 import br.com.alfaiataria.produto.VariacaoRepository;
 
-@SpringBootTest(properties = "spring.docker.compose.skip.in-tests=false")
+@Import(TestcontainersConfig.class)
+@SpringBootTest()
 class VendaSimultaneaTest {
 
     @Autowired

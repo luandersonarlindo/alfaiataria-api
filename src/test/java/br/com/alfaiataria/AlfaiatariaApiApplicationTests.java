@@ -2,8 +2,10 @@ package br.com.alfaiataria;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 
-@SpringBootTest(properties = "spring.docker.compose.skip.in-tests=false")
+@Import(TestcontainersConfig.class)
+@SpringBootTest()
 class AlfaiatariaApiApplicationTests {
 
 	@Test

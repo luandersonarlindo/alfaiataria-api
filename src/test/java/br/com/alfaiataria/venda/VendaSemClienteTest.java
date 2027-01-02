@@ -10,13 +10,16 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 
+import br.com.alfaiataria.TestcontainersConfig;
 import br.com.alfaiataria.produto.Produto;
 import br.com.alfaiataria.produto.ProdutoRepository;
 import br.com.alfaiataria.produto.Variacao;
 import br.com.alfaiataria.produto.VariacaoRepository;
 
-@SpringBootTest(properties = "spring.docker.compose.skip.in-tests=false")
+@Import(TestcontainersConfig.class)
+@SpringBootTest()
 class VendaSemClienteTest {
 
     @Autowired
